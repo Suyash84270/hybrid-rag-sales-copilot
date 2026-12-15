@@ -17,7 +17,9 @@ the seller is allowed to see, and says honestly when nothing matches.
    OPENAI_API_KEY=sk-...
    ANTHROPIC_API_KEY=        # only needed if PROVIDER = "anthropic" in tagger.py
    ```
-4. The data must be in `SIA_Starter_Pack/` (source files in `SIA_Starter_Pack/corpus/`).
+4. Unzip SIA_Starter_Pack.zip into the project root before running.
+   The data must end up in `SIA_Starter_Pack/` (source files in `SIA_Starter_Pack/corpus/`).
+   It is not in git.
 
 ## Commands
 
@@ -94,18 +96,19 @@ flowchart LR
 
 ## Headline results
 
-From the latest `python evaluate.py` run (46 assets, 25 gold queries). Full tables in `eval_results.md`.
+From the final `python evaluate.py` run (46 assets, 25 gold queries, temperature 0, fresh rebuild).
+Full tables in `eval_results.md`.
 
 | Area | Metric | Result |
 |---|---|---|
 | Tagging | access_level / er_number / region | 80% / 93% / 93% |
-| Tagging | asset_purpose / industry (first 2 levels) / industry exact | 83% / 80% / 52% |
+| Tagging | asset_purpose / industry (first 2 levels) / industry exact | 85% / 83% / 59% |
 | Tagging | solution_area / persona (at least one overlap) | 98% / 96% |
-| Tagging | Share of fields a reviewer would need to edit | 11% |
-| Retrieval | Recall@5 / nDCG@5 | 80% / 0.777 |
+| Tagging | Share of fields a reviewer would need to edit | 10% |
+| Retrieval | Recall@5 / nDCG@5 | 78% / 0.799 |
 | Retrieval | Permission leaks (results + linked assets) | 0 |
-| Retrieval | No-match accuracy | 96% |
-| Retrieval | Avg distinct asset types in top 5 / near-duplicate pairs | 2.68 / 0 |
+| Retrieval | No-match accuracy | 100% |
+| Retrieval | Avg distinct asset types in top 5 / near-duplicate pairs | 2.52 / 0 |
 | Lineage | Precision / recall, ignoring type | 77% / 77% |
 | Lineage | Precision / recall, with type | 68% / 68% |
 | Cost | One evaluation run (25 queries) | $0.0043 |

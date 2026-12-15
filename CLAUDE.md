@@ -11,7 +11,8 @@
 - NO code folders. All files flat in the project root.
 - Code files allowed: extract.py, tagger.py, store.py, search.py, app.py, evaluate.py
 - Config files allowed: requirements.txt, .env, .gitignore, README.md, CLAUDE.md
-- Output files allowed: eval_results.md (written by evaluate.py)
+- Output files allowed: eval_results.md (written by evaluate.py), REPORT.md
+- Data files allowed: sample_queries.txt
 - Do not create any other file without asking me first.
 
 ## Project facts

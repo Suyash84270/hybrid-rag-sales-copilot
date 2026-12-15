@@ -133,7 +133,8 @@ def decompose_query(query, user):
     Output: dict {"intent": str, "filters": {name: list}}.
     """
     start = time.time()
-    text, tokens_in, tokens_out = tagger.call_llm(DECOMPOSE_PROMPT.replace("<<QUERY>>", query))
+    # temperature 0: the same question is always decomposed the same way.
+    text, tokens_in, tokens_out = tagger.call_llm(DECOMPOSE_PROMPT.replace("<<QUERY>>", query), temperature=0)
     price_in, price_out = tagger.PRICES.get(tagger.current_model(), (0.0, 0.0))
     log("decompose", start, details=f"{user['user_id']}: {query}", provider=tagger.PROVIDER,
         model=tagger.current_model(), tokens_in=tokens_in, tokens_out=tokens_out,
@@ -204,6 +205,9 @@ def hybrid_retrieve(intent, filters, user, k=25, query=""):
     Output: (top k candidates sorted by score, best raw cosine over all assets).
     """
     query_vector = store.embed_text(intent)  # embed_text logs its own cost
+    # Also embed the ORIGINAL question and keep the higher similarity of the
+    # two, so a badly rewritten intent cannot hide a real match.
+    original_vector = store.embed_text(query) if query and query.strip() != intent.strip() else None
     start = time.time()
     # ER numbers typed in the question, e.g. "ER-2041" (exact lookup, not meaning).
     wanted_ers = set(re.findall(r"ER-\d{4}", query.upper()))
@@ -213,8 +217,13 @@ def hybrid_retrieve(intent, filters, user, k=25, query=""):
             continue  # cannot compare without an embedding
         m = asset["metadata"]
         similarity = store.cosine(query_vector, asset["embedding"])
-        score = similarity
         reasons = [f"Semantic similarity {similarity:.2f} to '{intent}'"]
+        if original_vector is not None:
+            original_similarity = store.cosine(original_vector, asset["embedding"])
+            if original_similarity > similarity:  # the original wording matches better
+                similarity = original_similarity
+                reasons = [f"Semantic similarity {similarity:.2f} to the original question"]
+        score = similarity
 
         # Industry: one path is a prefix of the other, e.g. "Manufacturing > Automotive".
         for want in filters["industry"]:

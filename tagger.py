@@ -123,10 +123,11 @@ def field(value, confidence):
     return {"value": value, "confidence": confidence}
 
 
-def call_llm(prompt):
+def call_llm(prompt, temperature=0):
     """Send one prompt to the AI chosen in PROVIDER.
 
-    Input: prompt (str).
+    Input: prompt (str), temperature (0 = least random, so the same input
+           gives the same output as far as the provider allows).
     Output: (text, input_tokens, output_tokens).
     Raises RuntimeError with a clear message if the model name is not available.
     """
@@ -140,6 +141,7 @@ def call_llm(prompt):
                 messages=[{"role": "user", "content": prompt}],
                 response_format={"type": "json_object"},  # JSON mode: answer is always valid JSON
                 max_tokens=MAX_OUTPUT_TOKENS,
+                temperature=temperature,  # 0 = repeatable results
             )
             return (response.choices[0].message.content,
                     response.usage.prompt_tokens,
@@ -151,6 +153,7 @@ def call_llm(prompt):
                 model=ANTHROPIC_MODEL,
                 max_tokens=MAX_OUTPUT_TOKENS,
                 messages=[{"role": "user", "content": prompt}],
+                temperature=temperature,  # 0 = repeatable results
             )
             return (response.content[0].text,
                     response.usage.input_tokens,
@@ -336,7 +339,7 @@ def tag_asset(asset):
     start = time.time()  # start the stopwatch
     tokens_in, tokens_out, answer = 0, 0, None
     for attempt in range(2):
-        text, used_in, used_out = call_llm(prompt)
+        text, used_in, used_out = call_llm(prompt, temperature=0)  # same asset -> same draft
         tokens_in += used_in  # count tokens of every attempt, they all cost money
         tokens_out += used_out
         try:
