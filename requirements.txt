@@ -1,0 +1,7 @@
+python-pptx
+pypdf
+anthropic
+openai
+numpy
+streamlit
+python-dotenv
